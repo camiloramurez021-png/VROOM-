@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V-ROOM Hotel</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="main-header">
+    <div class="header-logo-area">
+        <img src="Logo_V-ROOM.PNG" alt="Logo V-ROOM" class="logo-img">
+        <h1>V-ROOM</h1>
+    </div>
+    <div class="banner-wrapper">
+        <img src="room.jpg" alt="Banner V-ROOM Hotel" class="banner-img">
+    </div>
+    <nav class="nav-auth">
+        <button class="btn-nav" onclick="mostrarSeccion('login')">Login</button>
+        <button class="btn-nav" onclick="mostrarSeccion('registro')">Registro</button>
+    </nav>
+</header>
+
+<nav class="nav-main">
+    <button class="btn-menu" onclick="mostrarSeccion('busqueda')">Buscar Habitaciones</button>
+    <button class="btn-menu" onclick="mostrarSeccion('info')">El Hotel</button>
+    <button class="btn-menu" onclick="mostrarSeccion('comentarios')">Comentarios y PQRS</button>
+</nav>
+
+<main class="content-container">
+    <p class="welcome-text">
+        Vive una experiencia única de confort, lujo y tecnología. <br>
+        Tu descanso es nuestra prioridad.
+    </p>
+
+    <section id="login" class="seccion oculto">
+        <h2>Iniciar Sesión</h2>
+        <div class="form-group">
+            <input type="text" id="loginUser" placeholder="Usuario (Correo electrónico)">
+            <input type="password" id="loginPass" placeholder="Contraseña">
+            <button class="btn-primary" onclick="login()">Ingresar</button>
+        </div>
+    </section>
+
+    <section id="registro" class="seccion oculto">
+        <h2>Registro de Nuevo Huésped</h2>
+        <div class="form-group">
+            <input type="text" id="regUser" placeholder="Nombre completo">
+            <input type="email" id="regEmail" placeholder="Correo electrónico">
+            <input type="text" id="regPhone" placeholder="Teléfono de contacto">
+            <input type="text" id="regCedula" placeholder="Número de Cédula">
+            <input type="password" id="regPass" placeholder="Contraseña segura">
+            <button class="btn-primary" onclick="registrar()">Registrarse</button>
+        </div>
+    </section>
+
+    <section id="busqueda" class="seccion">
+        <h2>Buscar Habitaciones Disponibles</h2>
+        <div class="search-bar">
+            <input type="text" id="buscador" placeholder="Buscar por categoría (Sencilla, Doble, Presidencial)..." onkeyup="filtrarHabitaciones()">
+            <div class="price-filter">
+                <label for="precioMax">Presupuesto máximo por noche:</label>
+                <input type="number" id="precioMax" placeholder="Ej. 250000" oninput="filtrarHabitaciones()">
+            </div>
+        </div>
+
+        <div id="habitaciones" class="rooms-grid">
+            <p class="cargando-msg">Consultando el inventario en tiempo real con MySQL...</p>
+        </div>
+    </section>
+
+    <section id="info" class="seccion oculto">
+        <h2>Sobre el Hotel</h2>
+        <p class="about-text">
+            Bienvenido a <strong>V-ROOM</strong>, un ecosistema hotelero moderno diseñado para fusionar la más alta tecnología domótica, confort premium y experiencias personalizadas en cada estancia.
+        </p>
+    </section>
+
+    <section id="comentarios" class="seccion oculto">
+        <h2>Quejas, Reclamos y Felicitaciones (PQRS)</h2>
+        <div class="form-group">
+            <textarea id="comentarioTexto" placeholder="Describe tu solicitud o felicitación con detalle..."></textarea>
+            <select id="tipoComentario">
+                <option value="Queja">Queja</option>
+                <option value="Reclamo">Reclamo</option>
+                <option value="Felicitación">Felicitación</option>
+            </select>
+            <button class="btn-primary" onclick="agregarComentario()">Enviar Solicitud</button>
+        </div>
+        <ul id="listaComentarios" class="comments-list"></ul>
+    </section>
+</main>
+
+<footer class="main-footer">
+    <p>&copy; 2026 Hotel V-ROOM - Todos los derechos reservados | Gestión de Software SENA</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

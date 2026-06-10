@@ -1,0 +1,194 @@
+/**
+ * @file script.js
+ * @description Gestión de eventos de DOM e integraciones asíncronas vía Fetch
+ * @author Anderson Ramirez
+ */
+
+// Alternar visibilidad de las diferentes secciones del SPA
+function mostrarSeccion(seccionId) {
+    const secciones = document.querySelectorAll('.seccion');
+    secciones.forEach(sec => sec.classList.add('oculto'));
+    
+    const seccionActiva = document.getElementById(seccionId);
+    if (seccionActiva) {
+        seccionActiva.classList.remove('oculto');
+    }
+}
+
+// Control básico de credenciales
+// Control de acceso real con base de datos MySQL
+async function login() {
+    const correo = document.getElementById('loginUser').value.trim();
+    const contrasena = document.getElementById('loginPass').value;
+    
+    if (!correo || !contrasena) {
+        alert("Por favor, digite sus credenciales de acceso.");
+        return;
+    }
+
+    try {
+        const respuesta = await fetch('/api/clientes/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ correo, contrasena })
+        });
+
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            alert(`¡Ingreso Exitoso! Bienvenido de nuevo a V-ROOM, ${resultado.usuario.nombre.toUpperCase()}.`);
+            
+            // Opcional: Ocultar el formulario o redirigir tras loguearse
+            document.getElementById('loginUser').value = "";
+            document.getElementById('loginPass').value = "";
+            mostrarSeccion('busqueda'); 
+        } else {
+            // Muestra el error exacto (si no existe el correo o la clave no coincide)
+            alert(`Error de autenticación: ${resultado.mensaje}`);
+        }
+    } catch (error) {
+        console.error("Error en la conexión con el servidor:", error);
+        alert("No se pudo conectar con el servidor de autenticación.");
+    }
+}
+
+// Inserción asíncrona real en la tabla 'cliente' de MySQL
+async function registrar() {
+    const nombre = document.getElementById('regUser').value.trim();
+    const correo = document.getElementById('regEmail').value.trim();
+    const telefono = document.getElementById('regPhone').value.trim();
+    const cedula = document.getElementById('regCedula').value.trim();
+    const contrasena = document.getElementById('regPass').value;
+
+    if (!nombre || !correo || !cedula || !contrasena) {
+        alert("Campos obligatorios pendientes por completar.");
+        return;
+    }
+
+    try {
+        const respuesta = await fetch('/api/clientes/registro', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                nombre:nombre,
+                correo:correo, 
+                telefono:telefono || null,
+                cedula:Number(cedula),
+                contrasena:contrasena
+            })
+        });
+
+       const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            alert(`¡Registro Exitoso! El huésped ${nombre} ha sido guardado en la base de datos.`);
+            
+            // Limpiamos los campos del formulario
+            document.getElementById('regUser').value = "";
+            document.getElementById('regEmail').value = "";
+            document.getElementById('regPhone').value = "";
+            document.getElementById('regCedula').value = "";
+            document.getElementById('regPass').value = "";
+            
+            // Redireccionamos visualmente al Login
+            mostrarSeccion('login');
+        } else {
+            // Si el backend responde con un error (ej. cédula duplicada), te dirá el motivo exacto aquí
+            alert(`No se pudo registrar: ${resultado.mensaje}`);
+        }
+    } catch (error) {
+        console.error("Falla de red o desconexión del servidor:", error);
+        alert("Error de conexión: Asegúrate de que tu servidor Node.js esté corriendo.");
+    }
+}
+
+// Extracción asíncrona real desde la tabla 'habitacion' de MySQL
+async function renderizarHabitaciones() {
+    const contenedor = document.getElementById('habitaciones');
+    if (!contenedor) return;
+
+    try {
+        const respuesta = await fetch('/api/habitaciones');
+        const listaHabitaciones = await respuesta.json();
+
+        contenedor.innerHTML = '';
+
+        if (listaHabitaciones.length === 0) {
+            contenedor.innerHTML = '<p class="cargando-msg">No hay habitaciones configuradas en la base de datos.</p>';
+            return;
+        }
+
+        listaHabitaciones.forEach(hab => {
+            const articulo = document.createElement('article');
+            articulo.className = 'room-card';
+            
+            // Inyección de datasets para el buscador instantáneo
+            articulo.setAttribute('data-nombre', hab.tipo_habitacion);
+            articulo.setAttribute('data-precio', hab.precio_noche);
+            
+            // Selección dinámica de recursos estáticos según la data devuelta por MySQL
+            let rutaImagen = 'room.jpg';
+            const tipoLower = hab.tipo_habitacion.toLowerCase();
+            if (tipoLower.includes('sencilla')) rutaImagen = 'sencilla.jpg';
+            if (tipoLower.includes('doble')) rutaImagen = 'doble1.jpg';
+            if (tipoLower.includes('presidencial') || tipoLower.includes('penthouse')) rutaImagen = 'penthouse 1.jpg';
+
+            articulo.innerHTML = `
+                <img src="${rutaImagen}" alt="Habitación ${hab.tipo_habitacion}" class="room-img">
+                <div class="room-info">
+                    <h3>Habitación ${hab.tipo_habitacion} (N° ${hab.numero_habitacion})</h3>
+                    <p>Estado: <strong>${hab.estado}</strong></p>
+                    <span class="room-price">$${Number(hab.precio_noche).toLocaleString('es-CO')} / Noche</span>
+                    <button class="btn-reserve" onclick="reservar('${hab.tipo_habitacion}', ${hab.id_habitacion})">Reservar</button>
+                </div>
+            `;
+            contenedor.appendChild(articulo);
+        });
+
+    } catch (error) {
+        console.error('Error al pintar la UI:', error);
+        contenedor.innerHTML = '<p class="error-msg">Error crítico al conectar con la API interna de Node.js.</p>';
+    }
+}
+
+// Filtro sobre elementos ya inyectados
+function filtrarHabitaciones() {
+    const busquedaTexto = document.getElementById('buscador').value.toLowerCase().trim();
+    const precioMaximo = parseFloat(document.getElementById('precioMax').value) || Infinity;
+    
+    const tarjetas = document.querySelectorAll('.room-card');
+
+    tarjetas.forEach(tarjeta => {
+        const nombre = tarjeta.getAttribute('data-nombre').toLowerCase();
+        const precio = parseFloat(tarjeta.getAttribute('data-precio')) || 0;
+
+        if (nombre.includes(busquedaTexto) && precio <= precioMaximo) {
+            tarjeta.style.display = "flex"; 
+        } else {
+            tarjeta.style.display = "none";
+        }
+    });
+}
+
+function reservar(tipo, id) {
+    alert(`Abriendo orden de reserva para Habitación ID [${id}] - Categoría: ${tipo}.`);
+}
+
+function agregarComentario() {
+    const texto = document.getElementById('comentarioTexto').value.trim();
+    const tipo = document.getElementById('tipoComentario').value;
+    const lista = document.getElementById('listaComentarios');
+
+    if (!texto) {
+        alert("Escribe una descripción coherente antes de enviar.");
+        return;
+    }
+
+    const nuevoLI = document.createElement('li');
+    nuevoLI.innerHTML = `<strong>[${tipo}]</strong>: ${texto}`;
+    lista.insertBefore(nuevoLI, lista.firstChild);
+    document.getElementById('comentarioTexto').value = "";
+}
+
+// Carga inicializada apenas el árbol DOM está completamente estructurado
+document.addEventListener('DOMContentLoaded', renderizarHabitaciones);
