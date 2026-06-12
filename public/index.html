@@ -24,6 +24,9 @@
 
 <nav class="nav-main">
     <button class="btn-menu" onclick="mostrarSeccion('busqueda')">Buscar Habitaciones</button>
+    <button class="btn-menu" onclick="mostrarSeccion('reserva')">Reservar</button>
+    <button class="btn-menu" onclick="mostrarSeccion('servicios')">Servicios</button>
+    <button class="btn-menu" onclick="mostrarSeccion('pagos')">Pagos</button>
     <button class="btn-menu" onclick="mostrarSeccion('info')">El Hotel</button>
     <button class="btn-menu" onclick="mostrarSeccion('comentarios')">Comentarios y PQRS</button>
 </nav>
@@ -69,6 +72,47 @@
             <p class="cargando-msg">Consultando el inventario en tiempo real con MySQL...</p>
         </div>
     </section>
+
+    <section id="reserva" class="seccion oculto">
+    <h2>Reservar Habitación</h2>
+    <div class="form-group">
+        <input type="number" id="idCliente" placeholder="ID Cliente">
+        <input type="number" id="idHabitacion" placeholder="ID Habitación">
+        <label>Fecha Ingreso</label>
+        <input type="date" id="fechaIngreso">
+        <label>Fecha Salida</label>
+        <input type="date" id="fechaSalida">
+        <button class="btn-primary" onclick="crearReserva()">Reservar</button>
+    </div>
+</section>
+
+<section id="servicios" class="seccion oculto">
+    <h2>Servicios Adicionales</h2>
+    <div class="form-group">
+        <label><input type="checkbox" value="30000">Desayuno Buffet ($30.000)</label>
+        <br><br>
+        <label><input type="checkbox" value="50000">Transporte Aeropuerto ($50.000)</label>
+        <br><br>
+        <label><input type="checkbox" value="25000">Lavandería ($25.000)</label>
+        <br><br>
+        <label><input type="checkbox" value="40000">Spa ($40.000)</label>
+    </div>
+</section>
+
+<section id="pagos" class="seccion oculto">
+    <h2>Realizar Pago</h2>
+    <div class="form-group">
+        <input type="number" id="idReservaPago" placeholder="ID Reserva">
+        <input type="number" id="montoPago" placeholder="Monto">
+        <select id="metodoPago">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Tarjeta">Tarjeta</option>
+            <option value="Transferencia">Transferencia</option>
+            <option value="Nequi">Nequi</option>
+        </select>
+        <button class="btn-primary" onclick="realizarPago()">Pagar</button>
+    </div>
+</section>
 
     <section id="info" class="seccion oculto">
         <h2>Sobre el Hotel</h2>

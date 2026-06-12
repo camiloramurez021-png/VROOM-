@@ -190,5 +190,59 @@ function agregarComentario() {
     document.getElementById('comentarioTexto').value = "";
 }
 
+async function crearReserva() {
+    const id_cliente = document.getElementById('idCliente').value;
+    const id_habitacion = document.getElementById('idHabitacion').value;
+    const fecha_ingreso = document.getElementById('fechaIngreso').value;
+    const fecha_salida = document.getElementById('fechaSalida').value;
+    try {
+        const respuesta =
+            await fetch('/api/reservas/crear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    id_cliente,
+                    id_habitacion,
+                    fecha_ingreso,
+                    fecha_salida
+                })
+            });
+        const resultado = await respuesta.json();
+        alert(resultado.mensaje);
+    } catch(error) {
+        console.error(error);alert('Error al crear la reserva.');
+    }
+}
+
+async function realizarPago() {
+    const id_reserva = document.getElementById('idReservaPago').value;
+    const monto = document.getElementById('montoPago').value;
+    const metodo_pago = document.getElementById('metodoPago').value;
+    const fecha_pago = new Date().toISOString().split('T')[0];
+    try {
+        const respuesta =
+            await fetch('/api/pagos/registrar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type':
+                    'application/json'
+                },
+                body: JSON.stringify({
+                    id_reserva,
+                    fecha_pago,
+                    monto,
+                    metodo_pago
+                })
+            });
+        const resultado = await respuesta.json();
+        alert(resultado.mensaje);
+    } catch(error) {
+        console.error(error);
+        alert('Error al registrar el pago.');
+    }
+}
+
 // Carga inicializada apenas el árbol DOM está completamente estructurado
 document.addEventListener('DOMContentLoaded', renderizarHabitaciones);

@@ -9,22 +9,14 @@ require('../models/habitacionModel');
 //Consultar todas las habitaciones.
 const obtenerHabitaciones =
 async (req,res)=>{
-
     try{
-
-        const habitaciones =
-            await Habitacion.obtenerTodas();
-
+        const habitaciones = await Habitacion.obtenerTodas();
         res.json(habitaciones);
-
     }catch(error){
-
         res.status(500).json({
             mensaje:error.message
         });
-
     }
-
 };
 
 module.exports = {
