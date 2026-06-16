@@ -16,16 +16,18 @@ const crearReserva = async (req, res) => {
     } = req.body;
 
     try {
-        await Reserva.crearReserva(
-            id_cliente,
-            id_habitacion,
-            fecha_ingreso,
-            fecha_salida,
-            'Activa'
-        );
-        res.status(201).json({
-            mensaje: 'Reserva registrada correctamente'
-        });
+        const reserva = await Reserva.crearReserva(
+        id_cliente,
+        id_habitacion,
+        fecha_ingreso,
+        fecha_salida,
+        'Activa'
+    );
+
+res.status(201).json({
+    mensaje: 'Reserva registrada correctamente',
+    id_reserva: reserva.insertId
+});
     } catch (error) {
 
         res.status(500).json({

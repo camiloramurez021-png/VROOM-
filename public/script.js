@@ -13,10 +13,13 @@ function mostrarSeccion(seccionId) {
     if (seccionActiva) {
         seccionActiva.classList.remove('oculto');
     }
+    // Si se abre la reserva, cargar el cliente
+    if (seccionId === 'reserva') {
+        cargarClienteReserva();
+    }
 }
 
 // Control básico de credenciales
-// Control de acceso real con base de datos MySQL
 async function login() {
     const correo = document.getElementById('loginUser').value.trim();
     const contrasena = document.getElementById('loginPass').value;
@@ -36,6 +39,7 @@ async function login() {
         const resultado = await respuesta.json();
 
         if (respuesta.ok) {
+            localStorage.setItem('id_cliente', resultado.usuario.id_cliente);
             alert(`¡Ingreso Exitoso! Bienvenido de nuevo a V-ROOM, ${resultado.usuario.nombre.toUpperCase()}.`);
             
             // Opcional: Ocultar el formulario o redirigir tras loguearse
@@ -139,7 +143,12 @@ async function renderizarHabitaciones() {
                     <h3>Habitación ${hab.tipo_habitacion} (N° ${hab.numero_habitacion})</h3>
                     <p>Estado: <strong>${hab.estado}</strong></p>
                     <span class="room-price">$${Number(hab.precio_noche).toLocaleString('es-CO')} / Noche</span>
-                    <button class="btn-reserve" onclick="reservar('${hab.tipo_habitacion}', ${hab.id_habitacion})">Reservar</button>
+                    <button class="btn-reserve" onclick="reservar(
+                    '${hab.tipo_habitacion}', 
+                    ${hab.id_habitacion},
+                    ${hab.id_habitacion}
+                    )">Reservar
+                    </button>
                 </div>
             `;
             contenedor.appendChild(articulo);
@@ -171,7 +180,18 @@ function filtrarHabitaciones() {
 }
 
 function reservar(tipo, id) {
-    alert(`Abriendo orden de reserva para Habitación ID [${id}] - Categoría: ${tipo}.`);
+    // Llenar automáticamente el formulario
+    document.getElementById('idHabitacion').value = id;
+    // Ir a la sección de reservas
+    mostrarSeccion('reserva');
+    alert(`Has seleccionado la habitación ${tipo}.`);
+}
+
+function cargarClienteReserva() {
+    const idCliente = localStorage.getItem('id_cliente');
+    if (idCliente) {
+        document.getElementById('idCliente').value = idCliente;
+    }
 }
 
 function agregarComentario() {
@@ -210,7 +230,15 @@ async function crearReserva() {
                 })
             });
         const resultado = await respuesta.json();
-        alert(resultado.mensaje);
+        console.log(resultado);
+        if (respuesta.ok) {
+
+    // Guardar id de la reserva para el pago
+    document.getElementById('idReservaPago').value = resultado.id_reserva;
+    alert(resultado.mensaje);
+    // Abrir sección pagos
+    mostrarSeccion('pagos');
+}
     } catch(error) {
         console.error(error);alert('Error al crear la reserva.');
     }
