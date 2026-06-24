@@ -112,7 +112,7 @@ async function renderizarHabitaciones() {
     if (!contenedor) return;
 
     try {
-        const respuesta = await fetch('/api/habitaciones');
+        const respuesta = await fetch('http://localhost:3000/api/habitaciones');
         const listaHabitaciones = await respuesta.json();
 
         contenedor.innerHTML = '';
@@ -272,5 +272,60 @@ async function realizarPago() {
     }
 }
 
+async function cargarReporteReservas(){
+    const respuesta = await fetch('/api/reportes/reservas');
+    const datos = await respuesta.json();
+    mostrarReporte(datos);
+}
+
+
+async function cargarReporteHabitaciones(){
+    const respuesta = await fetch('/api/reportes/habitaciones');
+     const datos = await respuesta.json();
+    mostrarReporte(datos);
+}
+
+async function cargarReportePagos(){
+    const respuesta = await fetch('/api/reportes/pagos');
+    const datos = await respuesta.json();
+    mostrarReporte(datos);
+}
+
+async function cargarReporteClientes(){
+    const respuesta = await fetch('/api/reportes/clientes');
+    const datos = await respuesta.json();
+    mostrarReporte(datos);
+}
+
+function mostrarReporte(datos){
+    let html =
+    '<table border="1">';
+    if(datos.length > 0){
+        html += '<tr>';
+        Object.keys(datos[0])
+        .forEach(columna=>{
+            html += `<th>${columna}</th>`;
+        });
+        html += '</tr>';
+
+        datos.forEach(fila=>{
+            html += '<tr>';
+            Object.values(fila)
+            .forEach(valor=>{
+                html += `<td>${valor}</td>`;
+            });
+            html += '</tr>';
+        });
+    }
+
+    html += '</table>';
+
+    document.getElementById(
+        'resultadoReporte'
+    ).innerHTML = html;
+}
+
 // Carga inicializada apenas el árbol DOM está completamente estructurado
-document.addEventListener('DOMContentLoaded', renderizarHabitaciones);
+document.addEventListener('DOMContentLoaded', () => { 
+    renderizarHabitaciones();
+});

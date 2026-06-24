@@ -24,34 +24,18 @@ app.use(
 );
 
 // Rutas del módulo clientes
-app.use(
-    '/api/clientes',
-    require('./routes/clienteRoutes')
-);
-
+app.use('/api/clientes', require('./routes/clienteRoutes'));
 // Rutas del módulo habitaciones
-app.use(
-    '/api/habitaciones',
-    require('./routes/habitacionRoutes')
-);
-
+app.use('/api/habitaciones', require('./routes/habitacionRoutes'));
 // Rutas del módulo reservas
-app.use(
-    '/api/reservas',
-    require('./routes/reservaRoutes')
-);
-
+app.use('/api/reservas', require('./routes/reservaRoutes'));
 // Rutas del módulo pagos
-app.use(
-    '/api/pagos',
-    require('./routes/pagoRoutes')
-);
-
+app.use('/api/pagos', require('./routes/pagoRoutes'));
 // Rutas del módulo servicios adicionales
-app.use(
-    '/api/servicios',
-    require('./routes/servicioRoutes')
-);
+app.use('/api/servicios', require('./routes/servicioRoutes'));
+//Ruta del modulo reportes
+const reporteRoutes = require('./routes/reporteRoutes');
+app.use('/api/reportes', reporteRoutes);
 
 // Puerto de ejecución del servidor
 const PORT = 3000;

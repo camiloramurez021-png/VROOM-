@@ -29,6 +29,7 @@
     <button class="btn-menu" onclick="mostrarSeccion('pagos')">Pagos</button>
     <button class="btn-menu" onclick="mostrarSeccion('info')">El Hotel</button>
     <button class="btn-menu" onclick="mostrarSeccion('comentarios')">Comentarios y PQRS</button>
+    <button class="btn-menu" onclick="mostrarSeccion('reportes')">Reportes</button>
 </nav>
 
 <main class="content-container">
@@ -113,6 +114,16 @@
         </select>
         <button class="btn-primary" onclick="realizarPago()">Pagar</button>
     </div>
+</section>
+
+<section id="reportes" class="seccion oculto">
+    <h2>Reportes del Sistema</h2>
+
+    <button class="btn-primary" onclick="cargarReporteReservas()">Ver Reservas</button>
+    <button class="btn-primary" onclick="cargarReportePagos()">Ver Pagos</button>
+    <button class="btn-primary" onclick="cargarReporteClientes()">Ver Clientes</button>
+    <button class="btn-primary" onclick="cargarReporteHabitaciones()">Ver Habitaciones</button>
+    <div id="resultadoReporte"></div>
 </section>
 
     <section id="info" class="seccion oculto">
