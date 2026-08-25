@@ -4,6 +4,8 @@
  * @author Anderson Ramirez
  */
 
+let precioHabitacionSeleccionada = 0;
+
 // Alternar visibilidad de las diferentes secciones del SPA
 function mostrarSeccion(seccionId) {
     const secciones = document.querySelectorAll('.seccion');
@@ -131,32 +133,69 @@ async function renderizarHabitaciones() {
             articulo.setAttribute('data-precio', hab.precio_noche);
             
             // Selección dinámica de recursos estáticos según la data devuelta por MySQL
-            let rutaImagen = 'room.jpg';
-            const tipoLower = hab.tipo_habitacion.toLowerCase();
-            if (tipoLower.includes('sencilla')) rutaImagen = 'sencilla.jpg';
-            if (tipoLower.includes('doble')) rutaImagen = 'doble1.jpg';
-            if (tipoLower.includes('presidencial') || tipoLower.includes('penthouse')) rutaImagen = 'penthouse 1.jpg';
-
+        
             articulo.innerHTML = `
-                <img src="${rutaImagen}" alt="Habitación ${hab.tipo_habitacion}" class="room-img">
-                <div class="room-info">
-                    <h3>Habitación ${hab.tipo_habitacion} (N° ${hab.numero_habitacion})</h3>
-                    <p>Estado: <strong>${hab.estado}</strong></p>
-                    <span class="room-price">$${Number(hab.precio_noche).toLocaleString('es-CO')} / Noche</span>
-                    <button class="btn-reserve" onclick="reservar(
-                    '${hab.tipo_habitacion}', 
-                    ${hab.id_habitacion},
-                    ${hab.id_habitacion}
-                    )">Reservar
-                    </button>
-                </div>
+            <img src="${hab.imagen}" alt="Habitación ${hab.numero_habitacion}" class="img-habitacion">
+            <div class="room-info">
+            <h3>Habitación ${hab.tipo_habitacion} (N° ${hab.numero_habitacion})</h3>
+            <p>Estado: <strong>${hab.estado}</strong></p>
+            <span class="room-price">
+            $${Number(hab.precio_noche).toLocaleString('es-CO')} / Noche
+            </span>
+            <button
+            class="btn-reserve"
+            onclick="reservar('${hab.tipo_habitacion}', ${hab.id_habitacion}, ${hab.precio_noche})">
+            Reservar
+            </button>
+            </div>
             `;
+
             contenedor.appendChild(articulo);
         });
 
     } catch (error) {
         console.error('Error al pintar la UI:', error);
         contenedor.innerHTML = '<p class="error-msg">Error crítico al conectar con la API interna de Node.js.</p>';
+    }
+}
+
+// Cargar servicios adicionales desde la base de datos
+async function cargarServicios() {
+
+    const contenedor = document.getElementById('listaServicios');
+    if (!contenedor) return;
+
+    try {
+        const respuesta = await fetch('/api/servicios');
+        const servicios = await respuesta.json();
+        contenedor.innerHTML = '';
+        if (servicios.length === 0) {
+            contenedor.innerHTML =
+                '<p>No hay servicios disponibles.</p>';
+            return;
+        }
+
+        servicios.forEach(servicio => {
+            const label = document.createElement('label');
+            label.innerHTML = `
+                <input
+                    type="checkbox"
+                    class="servicio-checkbox"
+                    data-id="${servicio.id_servicio}"
+                    data-precio="${servicio.precio}"
+                >
+                ${servicio.nombre_servicio}
+                ($${Number(servicio.precio)
+                    .toLocaleString('es-CO')})
+            `;
+            contenedor.appendChild(label);
+            label.querySelector('.servicio-checkbox').addEventListener('change',calcularTotalReserva);
+            contenedor.appendChild(document.createElement('br'));
+            contenedor.appendChild(document.createElement('br'));
+        });
+    } catch (error) {
+        console.error('Error al cargar servicios:', error);
+        contenedor.innerHTML = '<p class="error-msg">No se pudieron cargar los servicios.</p>';
     }
 }
 
@@ -179,12 +218,12 @@ function filtrarHabitaciones() {
     });
 }
 
-function reservar(tipo, id) {
-    // Llenar automáticamente el formulario
+function reservar(tipo, id, precio) {
     document.getElementById('idHabitacion').value = id;
-    // Ir a la sección de reservas
+    precioHabitacionSeleccionada = Number(precio);
     mostrarSeccion('reserva');
     alert(`Has seleccionado la habitación ${tipo}.`);
+    calcularTotalReserva();
 }
 
 function cargarClienteReserva() {
@@ -216,8 +255,8 @@ async function crearReserva() {
     const fecha_ingreso = document.getElementById('fechaIngreso').value;
     const fecha_salida = document.getElementById('fechaSalida').value;
     try {
-        const respuesta =
-            await fetch('/api/reservas/crear', {
+        // 1. Crear la reserva
+        const respuesta = await fetch('/api/reservas/crear', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -229,19 +268,99 @@ async function crearReserva() {
                     fecha_salida
                 })
             });
-        const resultado = await respuesta.json();
-        console.log(resultado);
-        if (respuesta.ok) {
 
-    // Guardar id de la reserva para el pago
-    document.getElementById('idReservaPago').value = resultado.id_reserva;
-    alert(resultado.mensaje);
-    // Abrir sección pagos
-    mostrarSeccion('pagos');
-}
-    } catch(error) {
-        console.error(error);alert('Error al crear la reserva.');
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) {
+            alert(resultado.mensaje);
+            return;
+        }
+
+        //Obtener el ID de la reserva creada
+        const id_reserva =
+            resultado.id_reserva;
+
+        //Buscar servicios seleccionados
+        const serviciosSeleccionados = document.querySelectorAll('.servicio-checkbox:checked');
+
+
+        //Guardar cada servicio en la reserva
+        for (const checkbox of serviciosSeleccionados) {
+            await fetch('/api/servicios/reserva', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    id_reserva: id_reserva,
+                    id_servicio:
+                        checkbox.dataset.id,
+                    cantidad: 1
+                })
+            });
+        }
+
+        // Guardar ID para el pago
+        document.getElementById(
+            'idReservaPago'
+        ).value = id_reserva;
+        alert('Reserva y servicios registrados correctamente');
+
+        //limpiar formulario para siguente reserva
+        document.getElementById('fechaIngreso').value = '';
+        document.getElementById('fechaSalida').value = '';
+        document.getElementById('idHabitacion').value = '';
+        document.querySelectorAll('.servicio-checkbox').forEach(c => {
+            c.checked = false;
+        });
+
+precioHabitacionSeleccionada = 0;
+
+        // Ir a pagos
+        mostrarSeccion('pagos');
+    } catch (error) {
+        console.error('Error al crear reserva:', error);
+        alert('Error al crear la reserva.');
     }
+}
+
+function calcularTotalReserva() {
+    const fechaIngreso = document.getElementById('fechaIngreso').value;
+    const fechaSalida = document.getElementById('fechaSalida').value;
+
+    if (!fechaIngreso || !fechaSalida) {
+        return;
+    }
+
+    const fechaInicio = new Date(fechaIngreso);
+    const fechaFin = new Date(fechaSalida);
+    const diferencia = fechaFin - fechaInicio;
+    const noches = diferencia / (1000 * 60 * 60 * 24);
+
+    if (noches <= 0) {
+        return;
+    }
+
+    const valorHabitacion = precioHabitacionSeleccionada * noches;
+    const serviciosSeleccionados = document.querySelectorAll('.servicio-checkbox:checked');
+    let valorServicios = 0;
+
+    serviciosSeleccionados.forEach(servicio => {
+        valorServicios +=
+            Number(servicio.dataset.precio);
+    });
+
+    const total = valorHabitacion + valorServicios;
+
+    document.getElementById('valorReserva').value = total;
+    document.getElementById('montoPago').value = total;
+
+    console.log({
+        noches,
+        valorHabitacion,
+        valorServicios,
+        total
+    });
+
 }
 
 async function realizarPago() {
@@ -328,4 +447,5 @@ function mostrarReporte(datos){
 // Carga inicializada apenas el árbol DOM está completamente estructurado
 document.addEventListener('DOMContentLoaded', () => { 
     renderizarHabitaciones();
+    cargarServicios();
 });

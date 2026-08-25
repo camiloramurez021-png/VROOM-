@@ -9,5 +9,16 @@
     "dependencies": {
         "express": "5.2.1",
         "mysql2": "3.22.5"
-    }
+    },
+    "devDependencies": {},
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/camiloramurez021-png/VROOM-.git"
+    },
+    "author": "",
+    "license": "ISC",
+    "bugs": {
+        "url": "https://github.com/camiloramurez021-png/VROOM-/issues"
+    },
+    "homepage": "https://github.com/camiloramurez021-png/VROOM-#readme"
 }

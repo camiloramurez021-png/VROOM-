@@ -23,11 +23,10 @@
 </header>
 
 <nav class="nav-main">
+    <button class="btn-menu" onclick="mostrarSeccion('info')">El Hotel</button>
     <button class="btn-menu" onclick="mostrarSeccion('busqueda')">Buscar Habitaciones</button>
     <button class="btn-menu" onclick="mostrarSeccion('reserva')">Reservar</button>
-    <button class="btn-menu" onclick="mostrarSeccion('servicios')">Servicios</button>
     <button class="btn-menu" onclick="mostrarSeccion('pagos')">Pagos</button>
-    <button class="btn-menu" onclick="mostrarSeccion('info')">El Hotel</button>
     <button class="btn-menu" onclick="mostrarSeccion('comentarios')">Comentarios y PQRS</button>
     <button class="btn-menu" onclick="mostrarSeccion('reportes')">Reportes</button>
 </nav>
@@ -59,7 +58,7 @@
         </div>
     </section>
 
-    <section id="busqueda" class="seccion">
+    <section id="busqueda" class="seccion oculto">
         <h2>Buscar Habitaciones Disponibles</h2>
         <div class="search-bar">
             <input type="text" id="buscador" placeholder="Buscar por categoría (Sencilla, Doble, Presidencial)..." onkeyup="filtrarHabitaciones()">
@@ -76,29 +75,29 @@
 
     <section id="reserva" class="seccion oculto">
     <h2>Reservar Habitación</h2>
+
     <div class="form-group">
-        <input type="number" id="idCliente" placeholder="ID Cliente">
-        <input type="number" id="idHabitacion" placeholder="ID Habitación">
+        <input type="number" id="idCliente" placeholder="ID Cliente" readonly>
+        <input type="number" id="idHabitacion" placeholder="ID Habitación" readonly>
         <label>Fecha Ingreso</label>
-        <input type="date" id="fechaIngreso">
+        <input type="date" id="fechaIngreso" onchange="calcularTotalReserva()">
         <label>Fecha Salida</label>
-        <input type="date" id="fechaSalida">
-        <button class="btn-primary" onclick="crearReserva()">Reservar</button>
+        <input type="date" id="fechaSalida" onchange="calcularTotalReserva()">
+        <h3>Servicios Adicionales</h3>
+        <div id="listaServicios">
+            <p>Cargando servicios disponibles...</p>
+        </div>
+        <h3>Total de la Reserva</h3>
+        <input type="number" id="valorReserva" placeholder="Valor total" readonly>
+        <button
+            class="btn-primary"
+            onclick="crearReserva()"
+        >
+            Reservar
+        </button>
     </div>
 </section>
 
-<section id="servicios" class="seccion oculto">
-    <h2>Servicios Adicionales</h2>
-    <div class="form-group">
-        <label><input type="checkbox" value="30000">Desayuno Buffet ($30.000)</label>
-        <br><br>
-        <label><input type="checkbox" value="50000">Transporte Aeropuerto ($50.000)</label>
-        <br><br>
-        <label><input type="checkbox" value="25000">Lavandería ($25.000)</label>
-        <br><br>
-        <label><input type="checkbox" value="40000">Spa ($40.000)</label>
-    </div>
-</section>
 
 <section id="pagos" class="seccion oculto">
     <h2>Realizar Pago</h2>
@@ -126,11 +125,12 @@
     <div id="resultadoReporte"></div>
 </section>
 
-    <section id="info" class="seccion oculto">
+    <section id="info" class="seccion">
         <h2>Sobre el Hotel</h2>
         <p class="about-text">
             Bienvenido a <strong>V-ROOM</strong>, un ecosistema hotelero moderno diseñado para fusionar la más alta tecnología domótica, confort premium y experiencias personalizadas en cada estancia.
         </p>
+         <img src="V-ROOM.PNG" alt="V-ROOM" class="banner-img">
     </section>
 
     <section id="comentarios" class="seccion oculto">

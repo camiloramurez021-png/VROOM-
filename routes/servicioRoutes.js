@@ -9,11 +9,17 @@ const router = express.Router();
 
 const {
     obtenerServicios,
-    registrarServicio
+    registrarServicio,
+    agregarServicioReserva
 } = require('../controllers/servicioControllers');
 
+// Obtener todos los servicios
 router.get('/', obtenerServicios);
 
+// Registrar un nuevo servicio
 router.post('/registrar', registrarServicio);
+
+// Agregar un servicio a una reserva
+router.post('/reserva', agregarServicioReserva);
 
 module.exports = router;
