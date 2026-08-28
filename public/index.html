@@ -19,16 +19,43 @@
     <nav class="nav-auth">
         <button class="btn-nav" onclick="mostrarSeccion('login')">Login</button>
         <button class="btn-nav" onclick="mostrarSeccion('registro')">Registro</button>
+        <button class="btn-menu" onclick="cerrarSesion()">Cerrar Sesión</button>
     </nav>
 </header>
 
-<nav class="nav-main">
-    <button class="btn-menu" onclick="mostrarSeccion('info')">El Hotel</button>
-    <button class="btn-menu" onclick="mostrarSeccion('busqueda')">Buscar Habitaciones</button>
-    <button class="btn-menu" onclick="mostrarSeccion('reserva')">Reservar</button>
-    <button class="btn-menu" onclick="mostrarSeccion('pagos')">Pagos</button>
-    <button class="btn-menu" onclick="mostrarSeccion('comentarios')">Comentarios y PQRS</button>
-    <button class="btn-menu" onclick="mostrarSeccion('reportes')">Reportes</button>
+<nav class="nav-main" id="menuCliente">
+    <button class="btn-menu" onclick="mostrarSeccion('info')">
+        El Hotel
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('busqueda')">
+        Buscar Habitaciones
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('reserva')">
+        Reservar
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('pagos')">
+        Pagos
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('comentarios')">
+        Comentarios y PQRS
+    </button>
+</nav>
+<nav class="nav-main oculto" id="menuAdmin">
+    <button class="btn-menu" onclick="mostrarSeccion('admin')">
+        Inicio
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('busqueda')">
+        Habitaciones
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('reserva')">
+        Reservas
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('pagos')">
+        Pagos
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('reportes')">
+        Reportes
+    </button>
 </nav>
 
 <main class="content-container">
@@ -89,29 +116,93 @@
         </div>
         <h3>Total de la Reserva</h3>
         <input type="number" id="valorReserva" placeholder="Valor total" readonly>
-        <button
-            class="btn-primary"
-            onclick="crearReserva()"
-        >
+        <button class="btn-primary" onclick="crearReserva()">
             Reservar
         </button>
     </div>
 </section>
 
+<section id="adminHabitaciones" class="seccion oculto">
+    <h2>Gestión de Habitaciones</h2>
+    <h3>Registrar Nueva Habitación</h3>
+
+    <div class="form-group">
+
+        <input
+            type="number"
+            id="numeroHabitacion"
+            placeholder="Número de habitación"
+            min="1"
+        >
+
+        <select id="tipoHabitacion">
+            <option value="">Seleccione el tipo</option>
+            <option value="Sencilla">Sencilla</option>
+            <option value="Doble">Doble</option>
+            <option value="Presidencial">Presidencial</option>
+        </select>
+
+        <input type="number"
+            id="precioNoche"
+            placeholder="Precio por noche"
+            min="1"
+        >
+
+        <select id="estadoHabitacion">
+            <option value="">Seleccione el estado</option>
+            <option value="Disponible">Disponible</option>
+            <option value="Ocupada">Ocupada</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+        </select>
+        <input type="text" id="imagenHabitacion" placeholder="Ruta de imagen (opcional)">
+        <button class="btn-primary" onclick="registrarHabitacion()">
+            Registrar Habitación
+        </button>
+    </div>
+</section>
+
+<section id="admin" class="seccion oculto">
+    <h2>Panel de Administración</h2>
+    <p class="welcome-text">
+        Bienvenido al panel administrativo de V-ROOM.
+    </p>
+    <div class="form-group">
+        <button class="btn-primary" onclick="mostrarSeccion('adminHabitaciones')">
+            Gestionar Habitaciones
+        </button>
+        <button class="btn-primary" onclick="mostrarSeccion('reserva')">
+            Gestionar Reservas
+        </button>
+        <button class="btn-primary" onclick="cargarReporteClientes(); mostrarSeccion('reportes')">
+            Gestionar Clientes
+        </button>
+        <button class="btn-primary" onclick="mostrarSeccion('pagos')">
+            Gestionar Pagos
+        </button>
+        <button class="btn-primary" onclick="cargarReporteHabitaciones(); mostrarSeccion('reportes')">
+            Gestionar Habitaciones
+        </button>
+        <button class="btn-primary" onclick="mostrarSeccion('reportes')">
+            Ver Reportes
+        </button>
+    </div>
+</section>
 
 <section id="pagos" class="seccion oculto">
     <h2>Realizar Pago</h2>
     <div class="form-group">
-        <input type="number" id="idReservaPago" placeholder="ID Reserva">
-        <input type="number" id="valorReserva" placeholder="Valor Reserva" readonly>
-        <input type="number" id="montoPago" placeholder="Monto">
+        <input type="number" id="idReservaPago" placeholder="ID Reserva" readonly>
+        <input type="number" id="valorPago" placeholder="Valor Reserva" readonly>
+        <input type="number" id="montoPago" placeholder="Monto" readonly>
         <select id="metodoPago">
             <option value="Efectivo">Efectivo</option>
             <option value="Tarjeta">Tarjeta</option>
             <option value="Transferencia">Transferencia</option>
             <option value="Nequi">Nequi</option>
         </select>
-        <button class="btn-primary" onclick="realizarPago()">Pagar</button>
+        <button class="btn-primary" onclick="realizarPago()">
+            Pagar
+        </button>
     </div>
 </section>
 
