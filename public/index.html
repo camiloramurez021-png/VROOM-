@@ -33,6 +33,9 @@
     <button class="btn-menu" onclick="mostrarSeccion('reserva')">
         Reservar
     </button>
+    <button class="btn-menu" onclick="mostrarSeccion('misReservas')">
+        Mis Reservas
+    </button>
     <button class="btn-menu" onclick="mostrarSeccion('pagos')">
         Pagos
     </button>
@@ -49,6 +52,9 @@
     </button>
     <button class="btn-menu" onclick="mostrarSeccion('reserva')">
         Reservas
+    </button>
+    <button class="btn-menu" onclick="mostrarSeccion('misReservas')">
+        Cancelar Reservas
     </button>
     <button class="btn-menu" onclick="mostrarSeccion('pagos')">
         Pagos
@@ -173,6 +179,9 @@
         <button class="btn-primary" onclick="mostrarSeccion('reserva')">
             Gestionar Reservas
         </button>
+        <button class="btn-primary" onclick="mostrarSeccion('misReservas')">
+            Cancelar Reservas
+        </button>
         <button class="btn-primary" onclick="cargarReporteClientes(); mostrarSeccion('reportes')">
             Gestionar Clientes
         </button>
@@ -185,6 +194,13 @@
         <button class="btn-primary" onclick="mostrarSeccion('reportes')">
             Ver Reportes
         </button>
+    </div>
+</section>
+
+<section id="misReservas" class="seccion oculto">
+    <h2>Mis Reservas</h2>
+    <div id="listaMisReservas" class="tabla-scroll">
+        <p>Cargando reservas...</p>
     </div>
 </section>
 

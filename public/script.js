@@ -20,6 +20,10 @@ function mostrarSeccion(seccionId) {
     if (seccionId === 'reserva') {
         cargarClienteReserva();
     }
+    // Si se abre "Mis Reservas", cargar el listado
+    if (seccionId === 'misReservas') {
+        cargarMisReservas();
+    }
 }
 
 // Control básico de credenciales
@@ -609,6 +613,119 @@ function mostrarReporte(datos){
     document.getElementById(
         'resultadoReporte'
     ).innerHTML = html;
+}
+
+// Formatea una fecha (ISO o 'YYYY-MM-DD') como 'YYYY-MM-DD'
+function formatearFecha(valor) {
+    return valor ? String(valor).slice(0, 10) : '';
+}
+
+// Lista las reservas del cliente (o todas, si es administrador)
+async function cargarMisReservas() {
+    const contenedor = document.getElementById('listaMisReservas');
+    if (!contenedor) return;
+
+    const idCliente = localStorage.getItem('id_cliente');
+    const rol = localStorage.getItem('rol');
+
+    if (!idCliente) {
+        contenedor.innerHTML = '<p>Debe iniciar sesión para ver sus reservas.</p>';
+        return;
+    }
+
+    const url = rol === 'administrador'
+        ? '/api/reservas/todas'
+        : `/api/reservas/cliente/${idCliente}`;
+
+    try {
+        const respuesta = await fetch(url);
+        const reservas = await respuesta.json();
+
+        if (!respuesta.ok) {
+            contenedor.innerHTML = '<p class="error-msg">No se pudieron cargar las reservas.</p>';
+            return;
+        }
+
+        if (reservas.length === 0) {
+            contenedor.innerHTML = '<p>No hay reservas registradas.</p>';
+            return;
+        }
+
+        const tabla = document.createElement('table');
+        tabla.className = 'tabla-reservas';
+
+        const columnas = ['N° Reserva', 'Habitación', 'Ingreso', 'Salida', 'Estado', 'Acción'];
+        const encabezado = tabla.createTHead().insertRow();
+        columnas.forEach(nombre => {
+            const th = document.createElement('th');
+            th.textContent = nombre;
+            encabezado.appendChild(th);
+        });
+
+        const cuerpo = tabla.createTBody();
+        reservas.forEach(reserva => {
+            const estado = reserva.estado || 'Activa';
+            const fila = cuerpo.insertRow();
+
+            [
+                reserva.id_reserva,
+                reserva.numero_habitacion ?? reserva.id_habitacion,
+                formatearFecha(reserva.fecha_ingreso),
+                formatearFecha(reserva.fecha_salida),
+                estado
+            ].forEach(valor => {
+                fila.insertCell().textContent = valor;
+            });
+
+            const celdaAccion = fila.insertCell();
+            if (estado !== 'Cancelada' && estado !== 'Finalizada') {
+                const boton = document.createElement('button');
+                boton.className = 'btn-cancelar';
+                boton.textContent = 'Cancelar';
+                boton.addEventListener('click', () => cancelarReserva(reserva.id_reserva));
+                celdaAccion.appendChild(boton);
+            } else {
+                celdaAccion.textContent = '—';
+            }
+        });
+
+        contenedor.innerHTML = '';
+        contenedor.appendChild(tabla);
+    } catch (error) {
+        console.error('Error al cargar reservas:', error);
+        contenedor.innerHTML = '<p class="error-msg">Error de conexión con el servidor.</p>';
+    }
+}
+
+// Cancela una reserva (no la borra: cambia su estado a 'Cancelada')
+async function cancelarReserva(id_reserva) {
+    const id_cliente = localStorage.getItem('id_cliente');
+    const rol = localStorage.getItem('rol');
+
+    if (!confirm(`¿Seguro que desea cancelar la reserva N° ${id_reserva}? Esta acción no se puede deshacer.`)) {
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`/api/reservas/${id_reserva}/cancelar`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_cliente, rol })
+        });
+        const resultado = await respuesta.json();
+
+        alert(resultado.mensaje || (respuesta.ok
+            ? 'Reserva cancelada correctamente.'
+            : 'No se pudo cancelar la reserva.'));
+
+        if (respuesta.ok) {
+            cargarMisReservas();
+            renderizarHabitaciones();
+        }
+    } catch (error) {
+        console.error('Error al cancelar la reserva:', error);
+        alert('Error de conexión al cancelar la reserva.');
+    }
 }
 
 // Carga inicializada apenas el árbol DOM está completamente estructurado

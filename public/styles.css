@@ -1,4 +1,5 @@
 /* VARIABLES DE DISEÑO COHERENTES */
+/* VARIABLES DE DISEÑO COHERENTES */
 :root {
     --primary-color: #e4dcb1;
     --accent-color: #d4af37; /* Dorado Lujo */
@@ -275,4 +276,41 @@ input:focus, textarea:focus, select:focus {
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* TABLA DE RESERVAS Y BOTÓN CANCELAR */
+.tabla-scroll {
+    overflow-x: auto;
+}
+
+.tabla-reservas {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tabla-reservas th,
+.tabla-reservas td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.tabla-reservas th {
+    color: var(--text-dark);
+    background: #f1f5f9;
+}
+
+.btn-cancelar {
+    background-color: #c0392b;
+    color: var(--white);
+    border: none;
+    padding: 0.4rem 0.9rem;
+    font-weight: bold;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-cancelar:hover {
+    background-color: #922b21;
 }
